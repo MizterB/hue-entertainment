@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from .color import Gamut
+
 
 @dataclass
 class LightChannel:
@@ -13,6 +15,7 @@ class LightChannel:
     service_id: str
     name: str
     position: tuple[float, float, float] = (0.0, 0.0, 0.0)
+    gamut: Gamut | None = None  # colour gamut of the channel's light, if known
 
 
 @dataclass
@@ -32,3 +35,24 @@ class LightColorCommand:
     red: int = 0  # 0-65535
     green: int = 0  # 0-65535
     blue: int = 0  # 0-65535
+
+
+@dataclass
+class ZigbeeLight:
+    """
+    A Hue light on a Zigbee network, for the Zigbee entertainment transport.
+
+    :param channel_id: The channel id that :class:`LightColorCommand` addresses this light by.
+    :param ieee: IEEE address, e.g. ``"00:17:88:01:0c:bf:17:c8"``.
+    :param nwk: Current network (short) address.
+    :param name: Display name, used in logs.
+    :param zone: Zone of a gradient light, numbered from its first segment (the bottom of a
+        Signe lamp). Entries sharing an ``ieee`` are the zones 0 to n-1 of one light; a light
+        with a single entry streams one colour.
+    """
+
+    channel_id: int
+    ieee: str
+    nwk: int
+    name: str = ""
+    zone: int = 0
